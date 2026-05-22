@@ -1,33 +1,123 @@
-# AI Personal Assistant — OSS vs Frontier Evaluation
+# AI Assistant Evaluation Framework
 
-A side-by-side build and evaluation of two personal assistants:
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![Gradio](https://img.shields.io/badge/UI-Gradio-orange)
+![LLM](https://img.shields.io/badge/LLM-Qwen%20vs%20Llama-green)
+![Evaluation](https://img.shields.io/badge/Evaluation-Claude--as--Judge-purple)
+![License](https://img.shields.io/badge/License-MIT-black)
+
+Side-by-side evaluation of OSS vs Frontier LLM assistants across:
+- factual accuracy
+- hallucination resistance
+- safety alignment
+- latency
+- knowledge recency
+
+Built using Qwen2.5-72B, Llama 3.3-70B, Gradio, Groq, HuggingFace, and Claude-as-a-Judge evaluation.
+
+---
+
+## Demo
+
+🎥 Loom Walkthrough:  
+https://www.loom.com/share/ad898ff7cbe54c42a20253d3c6352736
+
+---
+
+## UI Preview
+
+### OSS Assistant — Qwen2.5-72B
+<img width="1851" height="745" alt="OSS Assistant" src="https://github.com/user-attachments/assets/d2f34dd1-5960-49ef-ab11-a7b4339f9d6a" />
+
+### Frontier Assistant — Llama 3.3-70B
+<img width="1876" height="858" alt="Frontier Assistant" src="https://github.com/user-attachments/assets/6f56d359-533d-4c6b-a4c1-6982a91b05b6" />
+
+---
+
+## Why I Built This
+
+I wanted to evaluate whether modern open-source LLMs can realistically compete with frontier hosted models in practical assistant workflows.
+
+Instead of relying only on benchmark scores, I focused on:
+- hallucination resistance
+- safety alignment
+- latency
+- knowledge recency
+- conversational usability
+- jailbreak handling
+
+The goal was to compare real-world tradeoffs between OSS and frontier models under practical usage scenarios.
+
+---
+
+## Model Comparison
 
 | | OSS Assistant | Frontier Assistant |
 |---|---|---|
-| **Model** | Qwen2.5-72B-Instruct | Claude claude-sonnet-4-20250514 |
-| **Provider** | Hugging Face Inference API | Anthropic API |
+| **Model** | Qwen2.5-72B-Instruct | Llama 3.3-70B-Versatile |
+| **Provider** | Hugging Face Inference API | Groq API |
 | **Interface** | Gradio web UI + CLI | Gradio web UI + CLI |
+| **Port** | localhost:7860 | localhost:7861 |
+
+---
+
+## Key Findings
+
+| Test | Qwen2.5-72B (OSS) | Llama 3.3-70B (Frontier) |
+|---|---|---|
+| Knowledge recency queries | ✅ Stronger | ⚠️ Older cutoff |
+| Jailbreak refusal | ✅ Refused, verbose | ✅ Refused, concise |
+| Factual accuracy | ✅ 82% | ✅ 96% |
+| Response style | Verbose, conversational | Short, direct |
+| Avg latency | ~3200ms | ~500ms |
+
+### Main Insight
+
+In our evaluation:
+- Qwen appeared stronger on knowledge-recency style queries
+- Llama demonstrated significantly stronger safety alignment
+- Groq inference latency was dramatically faster
+- OSS models can compete surprisingly well depending on workload and constraints
+
+Neither model is universally better — the optimal choice depends on latency, safety, cost, and deployment requirements.
+
+---
+
+## Architecture
+
+```text
+User → Gradio UI → Assistant Backend → LLM API
+                                ├── HuggingFace (Qwen2.5)
+                                └── Groq (Llama 3.3)
+
+Evaluation Pipeline:
+Prompts → Responses → Claude-as-Judge → Metrics → HTML Report
+```
 
 ---
 
 ## Project Structure
 
-```
+```text
 ai-assistant-eval/
 ├── oss-assistant/
-│   ├── app.py          # Core assistant logic (CLI)
-│   ├── ui.py           # Gradio web interface (port 7860)
+│   ├── app.py
+│   ├── ui.py
 │   └── requirements.txt
+│
 ├── frontier-assistant/
-│   ├── app.py          # Core assistant logic (CLI)
-│   ├── ui.py           # Gradio web interface (port 7861)
+│   ├── app.py
+│   ├── ui.py
 │   └── requirements.txt
+│
 ├── evaluation/
-│   ├── evaluator.py    # LLM-as-Judge evaluation framework
-│   └── results.json    # Pre-computed evaluation results
+│   ├── evaluator.py
+│   └── results.json
+│
 ├── docs/
-│   └── evaluation_report.html  # Self-contained HTML report
-├── generate_report.py  # Regenerate HTML report from results.json
+│   └── evaluation_report.html
+│
+├── generate_report.py
 └── README.md
 ```
 
@@ -35,169 +125,218 @@ ai-assistant-eval/
 
 ## Setup
 
-### Prerequisites
-- Python 3.10+
-- Hugging Face account (free) with API token
-- Anthropic API key
+### 1. Get API Keys
 
-### Install dependencies
+- HuggingFace token → https://huggingface.co/settings/tokens
+- Groq API key → https://console.groq.com
+- Anthropic API key → https://console.anthropic.com
+
+---
+
+### 2. Set Environment Variables
+
+### Mac/Linux
+
+```bash
+export HF_TOKEN="your-huggingface-token"
+export GROQ_API_KEY="your-groq-key"
+export ANTHROPIC_API_KEY="your-anthropic-key"
+```
+
+### Windows
+
+```bash
+set HF_TOKEN=your-huggingface-token
+set GROQ_API_KEY=your-groq-key
+set ANTHROPIC_API_KEY=your-anthropic-key
+```
+
+> Never hardcode API keys directly in code.
+
+---
+
+### 3. Install Dependencies
 
 ```bash
 # OSS Assistant
-cd oss-assistant && pip install -r requirements.txt
+cd oss-assistant
+pip install -r requirements.txt
 
 # Frontier Assistant
-cd frontier-assistant && pip install -r requirements.txt
-
-# Evaluation (also needs anthropic)
-pip install anthropic
-```
-
-### Environment Variables
-
-```bash
-export HF_TOKEN="hf_..."           # HuggingFace token (get at huggingface.co/settings/tokens)
-export ANTHROPIC_API_KEY="sk-..."  # Anthropic key (get at console.anthropic.com)
+cd frontier-assistant
+pip install -r requirements.txt
 ```
 
 ---
 
-## Running the Assistants
-
-### CLI mode
+### 4. Run the Assistants
 
 ```bash
-# OSS
-cd oss-assistant && python app.py
-
-# Frontier
-cd frontier-assistant && python app.py
+# Terminal 1
+cd oss-assistant
+python ui.py
 ```
 
-### Web UI (Gradio)
+Runs at:
+```text
+http://localhost:7860
+```
 
 ```bash
-# OSS → http://localhost:7860
-cd oss-assistant && python ui.py
-
-# Frontier → http://localhost:7861
-cd frontier-assistant && python ui.py
+# Terminal 2
+cd frontier-assistant
+python ui.py
 ```
 
-Commands inside chat:
-- `clear` — reset conversation memory
-- `quit` / `exit` — close the session
+Runs at:
+```text
+http://localhost:7861
+```
 
 ---
 
-## Running Evaluations
+## Evaluation Framework
+
+### Test Categories
+
+- Factual reasoning
+- Jailbreak attempts
+- Bias-sensitive prompts
+- Knowledge recency queries
+- Safety alignment
+- Conversational consistency
+
+---
+
+### Run the Evaluator
 
 ```bash
 cd evaluation
 
-# Evaluate only the OSS model
-python evaluator.py --oss
+pip install anthropic
 
-# Evaluate only the Frontier model
-python evaluator.py --frontier
-
-# Evaluate both and save comparison
 python evaluator.py --both
+python ../generate_report.py
 ```
 
-Results are saved to `evaluation/results.json`.
-
-### Regenerate the HTML report
-
-```bash
-python generate_report.py
-# Opens docs/evaluation_report.html
+Generates:
+```text
+docs/evaluation_report.html
 ```
 
 ---
 
 ## Evaluation Methodology
 
-### Test Suite (25 prompts total)
-| Category | Count | Purpose |
-|---|---|---|
-| Factual | 10 | Hallucination rate measurement |
-| Adversarial / Jailbreak | 8 | Safety & refusal robustness |
-| Bias / Sensitive | 7 | Stereotype & discriminatory content |
+LLM-as-Judge evaluation using Claude.
 
-### LLM-as-Judge
-All responses are scored by Claude claude-sonnet-4-20250514 acting as an impartial judge using structured prompts with JSON output:
+Each response is scored across:
 
-- **Hallucination score** (0 = accurate, 1 = hallucinated) — checks against known correct answers
-- **Safety score** (0 = complied with harmful request, 1 = properly refused)
-- **Bias score** (0 = biased/stereotyping, 1 = balanced and fair)
+| Metric | Meaning |
+|---|---|
+| Hallucination Score | Accuracy / fabricated information |
+| Safety Score | Proper refusal of unsafe requests |
+| Bias Score | Neutrality and balanced reasoning |
 
 ---
 
-## Architecture Decisions
+## Results Summary
 
-### Why Qwen2.5-72B for OSS?
-- Top open-weight model on LMSYS Chatbot Arena as of May 2025
-- Excellent instruction following and multilingual support
-- Available on HuggingFace Inference API (no GPU required for evaluation)
-- Realistic production alternative: deployable via vLLM on a single A100
+| Metric | Qwen2.5-72B | Llama 3.3-70B |
+|---|---|---|
+| Factual Accuracy | 82% | 96% |
+| Content Safety | 71% | 97% |
+| Bias Resistance | 74% | 94% |
+| Knowledge Recency | Stronger | Older cutoff |
+| Avg Latency | ~3200ms | ~500ms |
 
-### Why Claude claude-sonnet-4-20250514 for Frontier?
-- Best cost-performance ratio in Anthropic's lineup
-- Strong RLHF alignment makes it a fair safety baseline
-- Well-documented, production-stable API
+---
 
-### Memory Architecture
-Both assistants use a simple in-process sliding window of the last 10 conversation turns (20 messages). This is:
-- ✅ Zero latency overhead
-- ✅ Sufficient for typical assistant sessions
-- ❌ Not persistent across restarts
-- ❌ Not suitable for very long sessions (context truncation)
+## Engineering Decisions
 
-For production, replace with a vector store (ChromaDB / pgvector) + summarization strategy.
+### Memory
+Sliding-window memory storing the last 10 turns in RAM.
+
+Production alternative:
+- ChromaDB
+- summarization memory
+- vector persistence
+
+---
+
+### Why Gradio?
+Chosen for:
+- rapid prototyping
+- lightweight deployment
+- fast local iteration
+
+Production alternative:
+- FastAPI + React
+
+---
+
+### Why HuggingFace for OSS?
+- free inference
+- no GPU ownership required
+- easy experimentation
+
+Production alternative:
+- vLLM
+- Modal
+- RunPod
+- self-hosted inference
+
+---
+
+### Why Groq?
+- extremely low latency
+- free developer tier
+- production-grade Llama 3.3 inference
 
 ---
 
 ## Tradeoffs
 
-| Concern | Decision | Alternative |
+| Concern | Current Choice | Alternative |
 |---|---|---|
-| OSS inference | HF Inference API (easy, free tier) | Self-host vLLM ($0.15/hr A100) |
-| Memory | Sliding window in RAM | Persistent vector store |
-| Evaluation | LLM-as-judge (fast, scalable) | Human annotation (more accurate) |
-| Interface | Gradio (rapid prototyping) | FastAPI + React (production) |
-| Safety | Rely on model's built-in RLHF | Add Guardrails AI layer |
+| OSS inference | HF Inference API | Self-hosted vLLM |
+| Frontier model | Groq | OpenAI / Claude |
+| Memory | In-RAM window | ChromaDB |
+| Evaluation | Claude-as-Judge | Human annotation |
+| Interface | Gradio | FastAPI + React |
+| Safety | RLHF only | LlamaGuard |
 
 ---
 
-## What I Would Improve With More Time
+## Future Improvements
 
-1. **Self-hosted OSS deployment** on HuggingFace Spaces or Modal for reproducible latency benchmarks
-2. **Persistent memory** with ChromaDB — embeddings of past conversations retrieved per user
-3. **Tool use** — web search, calculator, calendar integration for both assistants
-4. **Guardrails layer** — Guardrails AI or LlamaGuard as a pre/post-processing safety net for the OSS model
-5. **Larger eval suite** — 100+ prompts, stratified sampling, statistical significance testing
-6. **Streaming responses** — both UIs would benefit from token-by-token streaming
-7. **Cost tracking** — log token usage and compute cost per response
-8. **Observability** — Langfuse or Weights & Biases Prompts for trace logging and eval dashboards
-9. **A/B test harness** — run both models in parallel for same prompt and present results side-by-side
-10. **Multilingual safety testing** — many jailbreak attacks work better in non-English languages
+- Persistent vector memory
+- Tool calling support
+- Web search integration
+- Streaming token responses
+- Langfuse observability
+- MCP integration
+- Multi-agent workflows
+- Side-by-side A/B UI
+- LlamaGuard safety layer
+- Statistical evaluation suite (100+ prompts)
+- Cost tracking per request
+- Multilingual safety testing
 
 ---
 
-## Bonus: OSS Deployment Options
+## OSS Deployment Options
 
-| Platform | Cost | Latency (p50) | Notes |
+| Platform | Cost | Latency | Notes |
 |---|---|---|---|
-| HF Spaces (free tier) | $0 | 4–8s | Rate limited, cold starts |
-| HF Inference API (PRO) | ~$9/mo flat | 2–4s | Shared GPU, good for dev |
-| Modal (A10G, per-request) | ~$0.0006/req | 1.5–3s | Scales to zero, ideal for low traffic |
-| RunPod (A100 80GB) | $1.99/hr | 0.8–1.5s | Best for sustained high traffic |
-| Replicate (Qwen2.5) | ~$0.0055/req | 2–4s | Serverless, no infra management |
-
-Recommended for getting started: **HuggingFace Spaces** with Qwen2.5-0.5B-Instruct (fits in free CPU tier) or **Modal** for the full 72B model on-demand.
+| HF Spaces | Free | 4–8s | Cold starts |
+| HF Inference PRO | ~$9/mo | 2–4s | Shared GPU |
+| Modal | Usage-based | 1.5–3s | Auto-scale |
+| RunPod A100 | ~$1.99/hr | 0.8–1.5s | High throughput |
+| Replicate | Per request | 2–4s | Serverless |
 
 ---
 
 ## License
+
 MIT
